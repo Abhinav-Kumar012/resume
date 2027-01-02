@@ -27,7 +27,7 @@ jobs:
         with:
           root_file: Resume.tex
           latexmk_shell_escape: true
-          docker_image: ghcr.io/xu-cheng/texlive-alpine-small:latest
+          docker_image: ghcr.io/xu-cheng/texlive-alpine:latest
 
       - name: Upload PDF as artifact
         uses: actions/upload-artifact@v7
