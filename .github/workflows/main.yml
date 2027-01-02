@@ -23,10 +23,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Compile LaTeX document
-        uses: xu-cheng/latex-action@v2
+        uses: xu-cheng/latex-action@v4
         with:
           root_file: Resume.tex
           latexmk_shell_escape: true
+          docker_image: ghcr.io/xu-cheng/texlive-alpine-small:latest
 
       - name: Upload PDF as artifact
         uses: actions/upload-artifact@v7
