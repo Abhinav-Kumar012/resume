@@ -1,20 +1,26 @@
+
 name: Build and publish LaTeX document
 
-on: [push]
+on:
+  push:
+
+permissions:
+  contents: write
 
 jobs:
   build_latex:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # Necessary to delete and push tags
+          fetch-depth: 0
 
       - name: Set Git identity
         run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Compile LaTeX document
         uses: xu-cheng/latex-action@v2
@@ -23,36 +29,27 @@ jobs:
           latexmk_shell_escape: true
 
       - name: Upload PDF as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Resume
           path: ./Resume.pdf
+          if-no-files-found: error
 
-      - name: Delete and recreate `latest` tag
+      - name: Delete and recreate latest tag
         run: |
           git tag -d latest || true
-          git push --delete origin latest || true
+          git push origin :refs/tags/latest || true
           git tag latest
           git push origin latest
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: latest
           name: Latest Resume
+          files: ./Resume.pdf
           draft: false
           prerelease: false
-          overwrite: true
+          overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload PDF to Release
-        uses: softprops/action-gh-release@v1
-        with:
-          files: ./Resume.pdf
-          tag_name: latest
-          overwrite: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-
